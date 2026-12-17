@@ -123,7 +123,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const apiResponse = await client.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       response_format: { type: "json_object" },
       messages: [
         {
@@ -144,12 +144,15 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(JSON.parse(message.content));
-  } catch (e) {
-    console.error(e);
+  }  catch (e: any) {
+  console.error("Groq API Error:", e);
 
-    return NextResponse.json(
-      { error: "Something went wrong" },
-      { status: 500 },
-    );
-  }
+  return NextResponse.json(
+    {
+      error: e.message || "Something went wrong",
+      details: e.status || 500,
+    },
+    { status: 500 },
+  );
+}
 }
